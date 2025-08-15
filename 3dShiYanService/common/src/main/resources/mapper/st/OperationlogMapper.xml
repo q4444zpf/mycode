@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.OperationlogMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Operationlog">
+        <include refid="selectsql"></include>
+        ${ew.customSqlSegment}
+    </select>
+
+    <sql id="selectsql">
+        select t.* from st_operationlog t
+    </sql>
+</mapper>

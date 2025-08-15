@@ -1,0 +1,300 @@
+server:
+  port: 7773
+  servlet:
+    context-path: /
+  tomcat:
+    max-http-post-size: -1
+    uri-encoding: UTF-8
+    max-threads: 1000
+    min-spare-threads: 30
+spring:
+  # 发送邮件配置
+  mail:
+    host: smtp.qq.com # 配置 smtp 服务器地址
+    port: 587 # smtp 服务器的端口
+    username: 203830898@qq.com # 配置邮箱用户名(你的邮箱地址)
+    password: venboivgpehgbifb # 配置申请到的授权码(刚让复制的授权码)
+    default-encoding: UTF-8 # 配置邮件编码
+    properties:
+      mail:
+        smtp:
+          socketFactoryClass: javax.net.ssl.SSLSocketFactory # 配饰 SSL 加密工厂
+        debug: true
+    from: 203830898@qq.com # 发送方邮件，配在yml中可方便更改
+  security:
+    basic:
+     enabled: false
+  # 数据源
+  datasource:
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+    url: jdbc:p6spy:mysql://117.50.57.6:3306/shiyan_jiangxi?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: HbSd123*#0+
+#    url: jdbc:p6spy:mysql://127.0.0.1:3306/shiyan?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+#    username: root
+#    password: HbHg1234
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.jdbc.Driver
+    logSlowSql: true
+    # Druid StatViewServlet配置
+    druid:
+      validationQuery: SELECT 1
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      stat-view-servlet:
+        # 默认true 内置监控页面首页/druid/index.html
+        enabled: true
+        url-pattern: /druid/*
+        # 允许清空统计数据
+        reset-enable: true
+        login-username: root
+        login-password: ENC(F4B0s6u9xcDw3V+P0qC4CA==)
+        # IP白名单 多个逗号分隔
+        allow:
+        # IP黑名单
+        deny:
+      filter:
+        stat:
+          # 显示慢sql 默认当超过3秒显示
+          log-slow-sql: true
+
+  jpa:
+    # 显示sql
+    show-sql: true
+    # 自动生成表结构
+    generate-ddl: true
+    hibernate:
+      ddl-auto: update
+
+  logging:
+    config: classpath:logback-spring.xml
+    level:
+      com.baomidou.mybatisplus.samples: debug
+  freemarker:
+    template-loader-path: classpath:/templates/
+    cache: false
+    charset: UTF-8
+    check-template-location: true
+    content-type: text/html; charset=utf-8
+    expose-request-attributes: true
+    expose-session-attributes: true
+    request-context-attribute: request
+    settings:
+      classic_compatible: true
+
+  # Redis
+  redis:
+    host: 127.0.0.1
+    password:
+    # 数据库索引 默认0
+    database: 0
+    port: 6379
+    jedis:
+      pool:
+        #最大连接数
+        max-active: 8
+        #最大阻塞等待时间(负数表示没限制)
+        max-wait: -1ms #最大空闲
+        max-idle: 8 #最小空闲
+        min-idle: 0
+    timeout: 300s
+  jta:
+    log-dir: provideruser_logs
+    transaction-manager-id: txManager_police_app_server
+    atomikos:
+      properties:
+        default-jta-timeout: 300000
+        max-timeout: 500000
+  data:
+    elasticsearch:
+      cluster-nodes: 127.0.0.1:9300
+      # 暂未使用ES 关闭其持久化存储
+      repositories:
+        enabled: false
+    data:
+      redis:
+        repositories:
+          enabled: false
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 0
+      location:
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+      resolve-lazily: false
+  jackson:
+    #日期格式化
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    #设置空如何序列化
+    defaultPropertyInclusion: non_null
+    serialization:
+      #忽略无法转换的对象
+      fail_on_empty_beans: false
+    deserialization:
+      #允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+    parser:
+      #允许出现特殊字符和转义符
+      allow_unquoted_control_chars: true
+      #允许出现单引号
+      allow_single_quotes: true
+online:
+  loadPath: http://120.24.56.48:8889/
+  qrCodeUrl: D:\\
+  vodieurl: ws://39.108.91.166:8000
+  fvodieurl: http://39.108.91.166:8000/receiver/index.html
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-value: 1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+  mapper-locations: classpath*:mapper/**/*.xml
+
+cpmis:
+  mob:
+    appKey: 123 #没什么用
+  # 需要验证码校验的接口路径 支持通配符 自动过滤拦截校验 无需开发人员再次校验
+  logRecord:
+    es: false
+    # token交互方式
+  token:
+    # 设置为true后，token将存入redis，并具有单点登录功能 默认false使用JWT交互
+    redis: true
+    # 是否开启单设备登陆 仅当token交互方式为redis时生效
+    sdl: true
+    # token中存储用户权限数据 设为true开启后可避免每次请求再获取用户权限，但有可能导致编辑权限菜单后无法读取到最新权限数据（需用户重新登录）
+    storePerms: true
+    # token过期时间（分钟）
+    tokenExpireTime: 60
+    # 用户选择保存登录状态对应token过期时间（天）
+    saveLoginTime: 7
+    # 限制用户登陆错误次数（次）
+    loginTimeLimit: 10
+    # 错误超过次数后多少分钟后才能继续登录（分钟）
+    loginAfterTime: 10
+    # 日志记录方式 true使用Elasticsearch记录 false记录至数据库中
+captcha:
+  # 图片验证码验证
+  image:
+    - /sys/user/login # 登录接口
+  # 短信验证码验证
+  sms:
+    - /sys/user/regist # 注册接口
+    - /sys/user/smsLogin # 短信登录接口
+    - /sys/user/resetByMobile # 手机重置密码
+    - /sys/user/changeMobile # 更换绑定手机
+  # Vaptcha验证码验证
+  vaptcha:
+    - /xboot/common/captcha/sendResetSms/** # 发送重置密码短信
+    - /xboot/email/sendResetCode/** # 发送重置密码邮件
+    - /xboot/social/relate # 绑定第三方账号
+  # Email验证码验证
+  email:
+    - /xboot/email/resetByEmail # 邮件重置密码
+    - /xboot/email/editEmail # 修改绑定邮箱
+# 忽略鉴权url
+ignored:
+  urls:
+    - /sys/file/view/*
+    - /api/sys/index
+    - /sys/security/needLogin
+    - /sys/upload/file
+    - /sys/user/login
+    - /druid/**
+    - /swagger-ui.html
+    - /swagger-resources/**
+    - /swagger/**
+    - /**/v2/api-docs
+    - /**/*.js
+    - /**/*.json
+    - /**/*.css
+    - /**/*.png
+    - /**/*.ico
+    - /**/*.woff
+    - /**/*.xml
+    - /**/*.html
+    - /sys/dictData/getByType/*
+    - /nybz/ws/**
+    - /**/*.map
+    - /act/**
+    - /t/farmer/**
+    - /t/good/getQrcode
+    - /t/article/**
+    - /sys/vaptcha/**
+    - /st/notice/**
+    - /st/class/getClasses
+    - /st/term/**
+    - /st/comment/**
+    - /st/comment/add
+    - /st/comment/getPage
+    - /st/interaction/**
+    - /st/interaction/getPage
+    - /st/interaction/add
+    - /st/interaction/getInteractions
+    - /st/interaction/delAllByIds
+    - /st/score/**
+    - /st/score/add
+    - /st/score/getScores
+    - /st/experiment/getPage
+    - /st/organization/**
+    - /st/student/reguser
+    - /st/organization/getYuanById
+    - /st/experexerc/save
+    - /st/student/LoginBySno
+    - /st/student/GetUserbyType
+    - /st/comment/SaveComments
+    - /st/experexerc/getexperexercs
+    - /st/experexerc/save
+    - /st/student/GetUserbyType
+    - /st/subject/getSubjecs
+    - /st/api/**
+    - /st/student/**
+
+# Swagger界面内容配置
+swagger:
+  title: nybz API接口文档
+  description: nybz Api Documentation
+  version: 1.0.0
+  termsOfServiceUrl: http://www.nybz.com
+  contact:
+    name: nybz
+    url: http://www.nybz.com
+    email: q4444zpf@qq.com
+myfile:
+  tempPath: E:\tempPath\
+minio:
+  url: http://36.133.22.58:9001
+ #  url: http://127.0.0.1:9000
+  accessKey: admin
+  secretKey: 12345678
+wx:
+  mp:
+    useRedis: false
+    redisConfig:
+      host: 127.0.0.1
+      port: 6379
+    config:
+      appId: wxd9d67b3d311e6ad9 # 第一个公众号的appid
+      secret: 0bbd45e7a8ccfb3f601d1c6d75282549 # 公众号的appsecret
+      token: token # 接口配置里的Token值
+      aesKey: hRFbvDzbhSBTSnHWN2neRb0Wa5RiiGVWluoGeSFwFcP # 接口配置里的EncodingAESKey值
+  miniapp:
+    configs:
+      - appid: #微信小程序的appid
+        secret: #微信小程序的Secret
+        token: #微信小程序消息服务器配置的token
+        aesKey: #微信小程序消息服务器配置的EncodingAESKey
+        msgDataFormat: JSON
+getui:
+  appId: Sq7XRlDz7XAtXGDtnD0bD2
+  appKey: KFdUE1eioU8Sf0HzqNNOl
+  appSecret: NgXllGTYr67CLJZUUSuGe1
+  masterSecret: Oi4jA8Sal08UephDpBjg23
+api_path:
+  config:
+    value: "https://www.ilab-x.com"
+
+

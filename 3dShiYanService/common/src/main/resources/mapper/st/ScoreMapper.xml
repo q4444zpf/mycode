@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ScoreMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Score">
+      select t.*,s.realname,s.sno,ex.exper_name as sourceName
+        from (select * from st_score where source_type=2) t
+         LEFT JOIN st_experiment  ex on t.source_id=ex.id
+        LEFT JOIN st_student s on t.create_user=s.id
+        ${ew.customSqlSegment}
+    </select>
+</mapper>

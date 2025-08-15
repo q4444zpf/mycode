@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.t.mapper.FileMapper">
+    <!--    文件留存 翻页-->
+    <select id="findPage" resultType="com.hbsd._3dsy.t.vo.FileVo">
+        select fi.id,fi.create_user as createUser,fi.create_time as createTime,fi.update_by as updateBy,fi.update_time
+        as updateTime,fi.name,fi.fclass,
+        fi.type,fi.url,fi.folder_id as folderId,fi.f_key as fKey,fi.location,fi.remark,fi.file_size as fileSize,u.name
+        as uname
+        from t_file fi inner join sys_user u on fi.create_user=u.id
+        ${ew.customSqlSegment}
+    </select>
+    <!--    根据附件，获取文件列表-->
+    <select id="findFiles" resultType="com.hbsd._3dsy.t.entity.File">
+        select f.*,e.parent_rable_type as parentRableType,e.enclosure_type as enclosureType,e.subtype as subtype
+        from t_file f inner join t_enclosure_form e on f.id=e.accessory_path
+        ${ew.customSqlSegment}
+    </select>
+
+    <!--    根据文件名称和文件夹id，获取文件夹内的文件-->
+    <select id="folderFiles" resultType="com.hbsd._3dsy.t.entity.File">
+        select fi.* from t_file fi inner join t_folder fo on fi.folder_id=fo.id where fi.deleted=0 and fo.deleted=0 and
+        fi.fclass='1'
+        <if test="fileName!=null">
+            and fi.name like '%'+#{fileName}+'%'
+        </if>
+        <if test="folderId!=null">
+            fo.id = #{folderId}
+        </if>
+    </select>
+    <!--    获取当前用户已经使用的空间的大小-->
+    <select id="fileUsed" resultType="java.lang.Long">
+        select SUM(file_size) as count from t_file where fclass='1' and create_user= #{uid}
+    </select>
+    <select id="getListById" resultType="com.hbsd._3dsy.t.entity.File">
+        SELECT * from t_file WHERE id = #{videoUrl} AND deleted = 0
+    </select>
+</mapper>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ExamininfoMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Examininfo">
+        select t.*,
+               s.realname,
+               s.sno,
+               te.termname,
+               c.class_name as className,
+               cu.curr_name as currName,
+               g.org_name   as orgName,
+               g1.org_name  as orgYuanName,
+               gr.curr_id   as currId,
+               tp.tp_name   as tpName,
+               g2.org_name  as orgXiName
+        from st_examininfo t
+                 Join (select * from st_groupexam where test_type = 1) gr on t.ge_id = gr.id
+                 LEFT Join st_test_page tp on gr.test_id = tp.id
+                 LEFT JOIN st_student s on t.stu_id = s.id
+                 LEFT JOIN st_term te on t.term_id = te.id
+                 LEFT JOIN st_class c on t.class_id = c.id
+                 LEFT JOIN st_curriculum cu on gr.curr_id = cu.id
+                 LEFT JOIN st_organization g on t.org_id = g.id
+                 LEFT JOIN st_organization g1 on t.org_yuan_id = g1.id
+                 LEFT JOIN st_organization g2 on t.org_xi_id = g2.id
+            ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="FenXin" resultType="com.hbsd._3dsy.st.entity.Examininfo">
+        select t.stu_id as stuId, s.realname, s.pro_id as orgId, s.org_xi_id as orgXiId,s.org_yuan_id as orgYuanId,o.org_name as orgName,o1.org_name as orgYuanName,o2.org_name as orgXiName,max(t.achievement) as maxAchievement,AVG(t.achievement) as avgAchievement,MIN(t.achievement)  as minAchievement
+        from st_examininfo t
+                 join st_student s on t.stu_id=s.id
+                 join st_organization o on s.pro_id=o.id
+                 join st_organization o1 on s.org_yuan_id=o1.id
+                 join st_organization o2 on s.org_xi_id=o2.id
+                  ${ew.customSqlSegment}
+        GROUP BY t.stu_id, s.realname,o.org_name,o1.org_name,o2.org_name,s.pro_id,s.org_xi_id,s.org_yuan_id
+    </select>
+
+    <select id="manCount" resultType="com.hbsd._3dsy.st.entity.Examininfo">
+        select mincount,midcount,maxcount from
+        (SELECT count(*) as mincount FROM st_examininfo where achievement &lt;=60 ) a
+        CROSS join
+        ( SELECT count( * ) AS midcount FROM st_examininfo WHERE achievement &gt; 60 AND achievement &lt;= 80 ) b
+        CROSS JOIN
+        (SELECT count(*) as maxcount FROM st_examininfo where achievement &gt; 80 )c
+    </select>
+
+    <select id="AchievementAnx" resultType="com.hbsd._3dsy.st.entity.Examininfo">
+        select minAchievement,avgAchievement,maxAchievement from
+                (SELECT min(achievement) as minAchievement FROM st_examininfo where deleted = 0) a
+                    CROSS join
+                ( SELECT ROUND(avg(achievement), 2) AS avgAchievement FROM st_examininfo  where deleted = 0 ) b
+                    CROSS JOIN
+                (SELECT max(achievement) as maxAchievement FROM st_examininfo  where deleted = 0 )c
+    </select>
+
+    <select id="avgYear" resultType="com.hbsd._3dsy.st.entity.Examininfo">
+        select stu_year as stuYear,ROUND(avg(achievement), 2) AS avgAchievement from st_examininfo GROUP BY stu_year
+
+    </select>
+</mapper>

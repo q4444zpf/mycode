@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <option name="BUILD_PROCESS_ADDITIONAL_VM_OPTIONS" value="-Djps.track.ap.dependencies=false" />
+    <option name="USE_RELEASE_OPTION" value="false" />
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="codeGenerator" />
+        <module name="common" />
+        <module name="StudentServer" />
+        <module name="ManagementServer" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="3DShiYan" target="1.8" />
+      <module name="codeGenerator" target="1.8" />
+      <module name="common" target="1.8" />
+      <module name="ManagementServer" target="1.8" />
+      <module name="StudentServer" target="1.8" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="ManagementServer" options="-parameters" />
+      <module name="StudentServer" options="-parameters" />
+      <module name="codeGenerator" options="-parameters" />
+      <module name="common" options="-parameters" />
+    </option>
+  </component>
+</project>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.t.mapper.DictDataMapper">
+    <select id="getByDictDataId" resultType="com.hbsd._3dsy.t.entity.DictData">
+        select d.id,d.create_user,d.create_time,
+        d.deleted,d.update_by,d.update_time,d.description,d.dict_id,
+        d.parent_id,d.parent_code,d.sort_order,d.status,d.title,d.value,
+        d.remark,d.code,d.dict_level,d.parent_view_id
+        from dbo.t_dict_data d
+        where d.dict_id=#{id} order by d.sort_order asc
+    </select>
+
+    <select id="getByType" resultType="com.hbsd._3dsy.t.entity.DictData">
+        select dd.* from t_dict_data dd inner join t_dict d on dd.dict_id=d.id where dd.deleted=0 and d.deleted=0 and
+        d.type=#{type}
+        order by dd.sort_order
+    </select>
+
+    <select id="findPage" resultType="com.hbsd._3dsy.t.vo.DictDataVo">
+        SELECT * FROM t_dict_data
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

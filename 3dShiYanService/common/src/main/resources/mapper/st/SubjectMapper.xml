@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.SubjectMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Subject">
+select t.*,kp.ko_name as koName,c.chapter_name as chaptername,
+c1.chapter_name as chapterpname,tm.tm_name as tmname,
+kp.tm_id as tmId,c.chapter_pid as chapterPid,
+tm.class_id as classId,tm.term_id as termId,tm.curr_id as currId,
+tm.org_id as orgId,tm.org_xi_id as orgXiId,tm.org_yuan_id as orgYuanId,
+cl.class_name as className,cu.curr_name as currName,te.termname,
+o.org_name as orgName,o1.org_name as orgXiName,o2.org_name as orgYuanName
+from st_subject t
+LEFT JOIN st_know_point kp on t.kp_id=kp.id
+LEFT JOIN st_chapter c on t.c_id=c.id
+LEFT JOIN st_chapter c1 on c.chapter_pid=c1.id
+LEFT JOIN st_teach_material tm on c.tm_id=tm.id
+LEFT JOIN st_class cl on tm.class_id=cl.id
+LEFT JOIN st_curriculum cu on tm.curr_id=cu.id
+LEFT JOIN st_term te on tm.term_id=te.id
+LEFT JOIN st_organization o on tm.org_id=o.id
+LEFT JOIN st_organization o1 on tm.org_id=o1.id
+LEFT JOIN st_organization o2 on tm.org_yuan_id=o2.id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="getList" resultType="com.hbsd._3dsy.st.entity.Subject">
+        select t.*,kp.ko_name as koName,c.chapter_name as chaptername,
+c1.chapter_name as chapterpname,tm.tm_name as tmname,
+kp.tm_id as tmId,c.chapter_pid as chapterPid,
+tm.class_id as classId,tm.term_id as termId,tm.curr_id as currId,
+tm.org_id as orgId,tm.org_xi_id as orgXiId,tm.org_yuan_id as orgYuanId,
+cl.class_name as className,cu.curr_name as currName,te.termname,
+o.org_name as orgName,o1.org_name as orgXiName,o2.org_name as orgYuanName
+from st_subject t
+LEFT JOIN st_know_point kp on t.kp_id=kp.id
+LEFT JOIN st_chapter c on t.c_id=c.id
+LEFT JOIN st_chapter c1 on c.chapter_pid=c1.id
+LEFT JOIN st_teach_material tm on c.tm_id=tm.id
+LEFT JOIN st_class cl on tm.class_id=cl.id
+LEFT JOIN st_curriculum cu on tm.curr_id=cu.id
+LEFT JOIN st_term te on tm.term_id=te.id
+LEFT JOIN st_organization o on tm.org_id=o.id
+LEFT JOIN st_organization o1 on tm.org_id=o1.id
+LEFT JOIN st_organization o2 on tm.org_yuan_id=o2.id
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

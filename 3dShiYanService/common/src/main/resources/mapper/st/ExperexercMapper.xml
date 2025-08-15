@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ExperexercMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select t.*,
+               s.realname,
+               s.sno,
+               te.termname,
+               c.class_name as className,
+               cu.curr_name as currName,
+               e.exper_name as experName,
+               g.org_name   as orgName,
+               g1.org_name  as orgYuanName,
+               g2.org_name  as orgXiName,
+               e.curr_id    as currId
+        from st_experexerc t
+                 LEFT JOIN st_student s on t.stu_id = s.id
+                 LEFT JOIN st_term te on t.term_id = te.id
+                 LEFT JOIN st_class c on t.class_id = c.id
+                 LEFT JOIN st_experiment e on t.title = e.exper_name
+                 LEFT JOIN st_curriculum cu on e.curr_id = cu.id
+                 LEFT JOIN st_organization g on t.org_id = g.id
+                 LEFT JOIN st_organization g1 on t.org_yuan_id = g1.id
+                 LEFT JOIN st_organization g2 on t.org_xi_id = g2.id
+            ${ew.customSqlSegment}
+    </select>
+    <select id="HuiZongPage" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select t.org_id,
+               t.org_xi_id,
+               t.org_yuan_id,
+               t.stu_year,
+               t.term_id,
+               t.class_id,
+               t.title,
+               g.org_name   as orgName,
+               g1.org_name  as orgXiName,
+               g2.org_name  as orgYuanName,
+               te.termname,
+               c.class_name as className,
+               count(*)     as lxcount,
+               sum(t.score) as sumScore,
+               ex.ec_name   as ecName
+        from st_experexerc t
+                 LEFT JOIN st_organization g on t.org_id = g.id
+                 LEFT JOIN st_organization g1 on t.org_xi_id = g1.id
+                 LEFT JOIN st_organization g2 on t.org_yuan_id = g2.id
+                 LEFT JOIN st_term te on t.term_id = te.id
+                 LEFT JOIN st_class c on t.class_id = c.id
+                 LEFT JOIN st_experiment e on t.title = e.exper_name
+                 LEFT JOIN st_expercategory ex on e.ec_id = ex.id
+            ${ew.customSqlSegment}
+        GROUP BY t.org_id, t.org_xi_id, t.org_yuan_id, t.stu_year, t.term_id, t.class_id, ex.ec_name, t.title
+
+    </select>
+    <select id="HuiZongs" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select g2.org_name as orgName, count(*) as lxcount
+        from st_experexerc t
+                 LEFT JOIN st_organization g2 on t.org_id = g2.id
+            ${ew.customSqlSegment}
+        GROUP BY g2.org_name
+    </select>
+    <select id="findList" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select t.*,
+               s.realname,
+               s.sno,
+               te.termname,
+               c.class_name as className,
+               cu.curr_name as currName,
+               e.exper_name as experName,
+               g.org_name   as orgName,
+               g1.org_name  as orgYuanName,
+               g2.org_name  as orgXiName,
+               e.curr_id    as currId
+        from st_experexerc t
+                 LEFT JOIN st_student s on t.stu_id = s.id
+                 LEFT JOIN st_term te on t.term_id = te.id
+                 LEFT JOIN st_class c on t.class_id = c.id
+                 LEFT JOIN st_experiment e on t.title = e.exper_name
+                 LEFT JOIN st_curriculum cu on e.curr_id = cu.id
+                 LEFT JOIN st_organization g on t.org_id = g.id
+                 LEFT JOIN st_organization g1 on t.org_yuan_id = g1.id
+                 LEFT JOIN st_organization g2 on t.org_xi_id = g2.id
+            ${ew.customSqlSegment}
+    </select>
+    <select id="FenXin" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        SELECT
+            t.create_user AS createUser,
+            s.realname,
+            e.exper_name AS experName,
+            s.pro_id AS orgId,
+            s.org_xi_id AS orgXiId,
+            s.org_yuan_id AS orgYuanId,
+            o.org_name AS orgName,
+            o1.org_name AS orgYuanName,
+            o2.org_name AS orgXiName,
+            IFNULL( max( t.score ), 0 ) AS maxScore,
+            IFNULL( AVG( t.score ), 0 ) AS avgScore,
+            IFNULL( MIN( t.score ), 0 ) AS minScore
+        FROM
+            st_experexerc t
+                JOIN st_student s ON t.create_user = s.id
+                JOIN st_organization o ON s.pro_id = o.id
+                JOIN st_organization o1 ON s.org_yuan_id = o1.id
+                JOIN st_organization o2 ON s.org_xi_id = o2.id
+                JOIN st_experiment e ON t.title = e.exper_name
+            ${ew.customSqlSegment}
+        GROUP BY
+            t.create_user,
+            s.realname,
+            o.org_name,
+            o1.org_name,
+            o2.org_name,
+            s.pro_id,
+            s.org_xi_id,
+            s.org_yuan_id,e.exper_name
+
+    </select>
+    <select id="manCount" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+
+        select mincount,midcount,maxcount from
+        (SELECT count(*) as mincount FROM st_experexerc where score &lt;=60 AND deleted = 0) a
+        CROSS join
+        ( SELECT count( * ) AS midcount FROM st_experexerc WHERE score &gt; 60 AND score &lt;= 80 AND deleted = 0) b
+        CROSS JOIN
+        (SELECT count(*) as maxcount FROM st_experexerc where score &gt;80 AND deleted = 0)c
+    </select>
+
+    <select id="ScoreAnx" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select minScore,avgScore,maxScore from
+                (SELECT min(score) as minScore FROM st_experexerc where deleted = 0 ) a
+                    CROSS join
+                ( SELECT ROUND(avg(score), 2) AS avgScore FROM st_experexerc where deleted = 0 ) b
+                    CROSS JOIN
+                (SELECT max(score) as maxScore FROM st_experexerc where deleted = 0 )c
+    </select>
+
+    <select id="avgYear" resultType="com.hbsd._3dsy.st.entity.Experexerc">
+        select title,ROUND(avg(score), 2) AS avgScore from st_experexerc where deleted = 0 GROUP BY title
+    </select>
+
+</mapper>

@@ -1,0 +1,389 @@
+<template>
+  <!-- -->
+  <div class="app-container">
+         <!-- 查询条件 -->
+    <div class="filter-container">
+    <!-- <el-col :span="4">
+      <el-input v-model="listQuery.name" clearable  class="filter-item" placeholder="关键字"></el-input>
+      </el-col> -->
+          <el-col :span="3" v-show="isorgYuanId">
+              <el-select v-model="listQuery.orgYuanId" placeholder="请选择院" clearable class="filter-item" @change="getXi(listQuery.orgYuanId)">
+                <el-option v-for="item in orgYuanIdName" :key="item.id" :label="item.orgName" :value="item.id" />
+              </el-select>
+              </el-col>
+            <el-col :span="3" v-show="isorgXiId">
+             <el-select v-model="listQuery.orgXiId" placeholder="请选择系" clearable class="filter-item" @change="getZhuanYe(listQuery.orgXiId)">
+                <el-option v-for="item in orgXiIdName" :key="item.id" :label="item.orgName" :value="item.id" />
+              </el-select>
+            </el-col>
+          <el-col :span="3"  v-show="isorgId">
+            <el-select v-model="listQuery.orgId" placeholder="请选择专业" clearable class="filter-item"  @change="getKeCheng(listQuery)" >
+                <el-option v-for="item in orgIdName" :key="item.id" :label="item.orgName" :value="item.id" />
+              </el-select>
+            </el-col>
+            <el-col :span="3" v-show="isclassId">
+             <el-select v-model="listQuery.classId" placeholder="请选年级" clearable class="filter-item" @change="getKeCheng(listQuery)">
+                <el-option v-for="item in classIdName" :key="item.id" :label="item.className" :value="item.id"  />
+              </el-select>
+            </el-col>
+           <el-col :span="3">
+               <el-select v-model="listQuery.currId" placeholder="请选择课程" clearable class="filter-item" >
+              <el-option v-for="item in currIdName" :key="item.id" :label="item.currName" :value="item.id" />
+            </el-select>
+            </el-col>
+
+            <el-col  :span="6">
+              <el-button  class="filter-item" type="primary" icon="el-icon-search" @click="handleFilter">查询</el-button>
+            </el-col>
+    </div>
+    <!-- 表 -->
+    <el-table :key="tableKey" v-loading="listLoading" :data="list" border fit highlight-current-row style="width: 100%;">
+      <el-table-column type="index" align="center" label="序号" width="80" :index="indexMethod"></el-table-column>
+
+      <el-table-column prop="orgId" align="center" label="专业"  width="150" :formatter="formatterOrg"></el-table-column>
+       <!-- <el-table-column  prop="stuYear"  align="center" label="学年"></el-table-column> -->
+      <el-table-column  prop="termname"  align="center" label="学期"></el-table-column>
+      <el-table-column prop="className" align="center" label="年级"  width="100"></el-table-column>
+      <el-table-column prop="termname" align="center" label="课程" width="100"></el-table-column>
+      <el-table-column  prop="jccount"  align="center" label="教材数量"></el-table-column>
+    </el-table>
+    <!-- 翻页 -->
+    <pagination v-show="total>0" :total="total" :page.sync="listQuery.pageNumber" :limit.sync="listQuery.pageSize" @pagination="getList" />
+    <!-- 添加和修改 -->
+
+  </div>
+</template>
+<script>
+import { mapGetters } from 'vuex'
+import {
+  HuiZongPage
+} from '@/api/shiyan/teachmaterial'
+import { // 院系专业
+  GetYuanById,
+  Getxis,
+  Getzhuanyes
+} from '@/api/shiyan/organization'
+import { // 课程
+  getCurrforPro
+} from '@/api/shiyan/procourses'
+import { // 年级
+  getClasses
+} from '@/api/shiyan/class'
+import { // 学期
+  getTerms
+} from '@/api/shiyan/term'
+import { getuser } from '@/utils/auth'
+import { getFileType, parseDate, parseTime, ConvertMenuState } from '@/utils'
+// import { findButtonByUserId } from '@/api/sys/permission'
+import Pagination from '@/components/Pagination' // secondary package based on el-pagination
+export default {
+  name: 'Kehuziliao',
+  components: { Pagination },
+  directives: {
+    drag: {
+      // 指令的定义
+      bind: function(el) {
+        const odiv = el // 获取当前元素
+        el.onmousedown = e => {
+          // 算出鼠标相对元素的位置
+          const disX = e.clientX - odiv.offsetLeft
+          const disY = e.clientY - odiv.offsetTop
+          let left = ''
+          let top = ''
+          document.onmousemove = e => {
+            // 用鼠标的位置减去鼠标相对元素的位置，得到元素的位置
+            left = e.clientX - disX
+            top = e.clientY - disY
+            // 绑定元素位置到positionX和positionY上面
+            // 移动当前元素
+            odiv.style.left = left + 'px'
+            odiv.style.top = top + 'px'
+          }
+          document.onmouseup = e => {
+            document.onmousemove = null
+            document.onmouseup = null
+          }
+        }
+      }
+    },
+    // 注册一个局部的自定义指令 v-focus
+    focus: {
+      // 指令的定义
+      inserted: function(el) {
+        // 聚焦元素
+        el.querySelector('input').focus()
+      }
+    }
+  },
+  data() {
+    return {
+      // --按钮菜单-------
+      menuState: {
+        add: false, // 添加
+        edit: false, // 编辑
+        delete: false, // 删除
+        view: false, // 查看
+        audit: false, // 审核
+        input: false, // 导入
+        output: false, // 导出
+        upload: false, // 同步
+        release: false // 下发
+      },
+      // 查询 -----------
+      tableKey: 0,
+      // list: null,
+      list: [],
+
+      total: 1,
+      FormLoading: false,
+      listLoading: false,
+      listQuery: {
+        pageNumber: 1,
+        pageSize: 20
+      },
+      selectDate: undefined,
+      temp: {}, // 添加和修改
+      templook: {}, // 查看实体
+      textMap: {
+        update: '编辑',
+        create: '创建'
+      },
+      isorgYuanId: true,
+      isorgXiId: true,
+      isorgId: true,
+      istermId: true, // 学期
+      isclassId: true, // 年纪
+      orgYuanIdName: [],
+      orgXiIdName: [],
+      orgIdName: [],
+      currIdName: [],
+      termIdNme: [],
+      classIdName: [],
+      dialogFormVisible: false, // 添加修改对话框状态
+      dialogFormShowVisible: false, // 查看对话框默认关闭状态
+      dialogStatus: '', // 对话框状态
+      rules: {
+        // title: [{ required: true, message: '请填写标题', trigger: 'change' }],
+      },
+      // ------------------------------------
+      FangWuLeiBie: [], //
+      // 时间
+      pickerOptionsStart: {
+        disabledDate(time) {
+          return (
+            time.getTime() > new Date(new Date().toLocaleDateString()).getTime()
+          )
+        }
+      },
+      shequList: []
+    }
+  },
+  computed: {
+    ...mapGetters(['id', 'roles', 'rolesIds', 'departmentId', 'departmentCode'])
+  },
+  created() {
+    var user = getuser()
+    // 初始化变量
+    this.init()
+    var user = getuser()
+    if (user.orgYuanId) {
+      this.listQuery.orgYuanId = user.orgYuanId
+      this.isorgYuanId = false
+    }
+    if (user.orgXiId) {
+      this.listQuery.orgXiId = user.orgXiId
+      this.isorgXiId = false
+    }
+    if (user.orgId) {
+      this.listQuery.orgId = user.orgId
+      this.isorgId = false
+    }
+    // if (user.currId) {
+    //   this.listQuery.currId = user.currId
+    //   this.iscurrId = false
+    // }
+    if (user.termId) {
+      this.listQuery.termId = user.termId
+      this.istermId = false
+    }
+    if (user.classId) {
+      this.listQuery.classId = user.classId
+      this.isclassId = false
+    }
+    // 加载列表
+    this.getList()
+    //
+    this.getYuan()
+    //
+    this.getNianJi()
+    //
+    this.getXueqi()
+    //
+  },
+  methods: {
+    init() {
+      // 根据当前用户. 加载当前页面的按钮权限
+      //  findButtonByUserId(this.$route.path).then(response => {
+      // if (
+      //   response.code === 20000 &&
+      //   response.data &&
+      //   response.data.length > 0
+      // ) {
+      //   this.menuState = ConvertMenuState(response.data) // 处理各按钮显示状态
+      // }
+      //  })
+      // 绑定文章类型
+      // this.bindAcType()
+    },
+    // 序号
+    indexMethod(index) {
+      var pagestart = (this.listQuery.pageNumber - 1) * this.listQuery.pageSize
+      var pageindex = index + 1 + pagestart
+      return pageindex
+    },
+    // 搜索条件时间
+    selectTime(obj) {
+      if (obj == null) {
+        this.listQuery.startDate = ''
+        this.listQuery.endDate = ''
+      }
+    },
+    formatterOrg(row, column, cellValue, index) {
+      return row.orgYuanName + '/' + row.orgXiname + '/' + row.orgName
+    },
+    formatrecomment(row, column, cellValue, index) {
+      var isRecommend = ''
+      switch (row.isRecommend) {
+        case 1:
+          isRecommend = '推荐'
+          break
+        case 0:
+          isRecommend = '不推荐'
+          break
+      }
+      return isRecommend
+    },
+
+    // 查询列表信息
+    getList() {
+      this.listLoading = true
+      // 查询前时间条件
+      // if (this.selectDate !== undefined && this.selectDate !== null) {
+      //   this.listQuery.startDate = this.selectDate[0]
+      //   this.listQuery.endDate = this.selectDate[1]
+      // }
+
+      HuiZongPage(this.listQuery).then(response => {
+        this.listLoading = false
+        if (response.code === 20000) {
+          this.list = response.data.records
+          this.total = response.data.total
+        } else {
+          this.list = []
+          this.total = 0
+        }
+      })
+    },
+    // 下拉选院
+    getYuan() {
+      GetYuanById().then((response) => {
+        // console.log('院123' + JSON.stringify(response.data))
+        if (response.code === 20000) {
+          this.orgYuanIdName = response.data
+        } else {
+          this.orgYuanIdName = []
+        }
+      })
+    },
+    // 系
+    getXi(id) {
+      if (id) {
+        Getxis(id).then((response) => {
+        // console.log('系123' + JSON.stringify(response.data))
+          if (response.code === 20000) {
+            this.orgXiIdName = response.data
+          } else {
+            this.orgXiIdName = []
+          }
+        })
+      } else {
+        this.orgXiIdName = []
+      }
+    },
+    // 专业
+    getZhuanYe(id) {
+      if (id) {
+        Getzhuanyes(id).then((response) => {
+        //  console.log('专业123' + JSON.stringify(response.data))
+          if (response.code === 20000) {
+            this.orgIdName = response.data
+          } else {
+            this.orgIdName = []
+          }
+        })
+      } else {
+        this.orgIdName = []
+      }
+    },
+    // 课程
+    getKeCheng(temp) {
+      this.currIdNmae = []
+      var obj = {
+        classId: temp.classId,
+        currId: temp.currId,
+        orgId: temp.orgId
+      }
+      getCurrforPro(obj).then((response) => {
+        if (response.code === 20000) {
+          this.currIdName = response.data
+        } else {
+          this.currIdName = []
+        }
+      })
+    },
+    // 年级
+    getNianJi() {
+      getClasses().then((response) => {
+        //  console.log('专业123' + JSON.stringify(response.data))
+        if (response.code === 20000) {
+          this.classIdName = response.data
+        } else {
+          this.classIdName = []
+        }
+      })
+    },
+    // 学期
+    getXueqi() {
+      getTerms().then((response) => {
+        if (response.code === 20000) {
+          this.termIdNme = response.data
+        } else {
+          this.termIdNme = []
+        }
+      })
+    },
+    // 实训类别
+    getShiYanLeiBie() {
+      Expercategory().then((response) => {
+        // console.log('123' + JSON.stringify(response))
+        if (response.code === 20000) {
+          this.ecIdName = response.data
+        } else {
+          this.ecIdName = []
+        }
+      })
+    },
+    // 查询按钮
+    handleFilter() {
+      this.listQuery.pageNumber = 1
+      this.getList()
+    }
+
+    // ----------------------------------方法--------------------
+
+  }
+}
+</script>
+<style scoped>
+
+</style>

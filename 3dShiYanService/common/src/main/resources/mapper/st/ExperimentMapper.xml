@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ExperimentMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Experiment">
+select t.*,u.name as username,ec.ec_name as ecName,c.class_name as className,
+cu.curr_name as currName,te.termname,g.org_name as orgName,g1.org_name as orgYuanName,ifnull(a.dzcount,0) as dzcount,
+ifnull(b.sccount,0) as sccount,ifnull(cm.plcount,0) as plcount,ifnull(sc.pfcount,0) pfcount,
+g2.org_name as orgXiName from st_experiment t
+LEFT JOIN st_experCategory ec on t.ec_id=ec.id
+LEFT JOIN sys_user u on t.chartperson=u.id
+LEFT JOIN st_term  te on t.term_id=te.id
+LEFT JOIN st_class c on t.class_id=c.id
+LEFT JOIN st_curriculum cu on t.curr_id=cu.id
+LEFT JOIN st_organization  g on t.org_id=g.id
+LEFT JOIN st_organization  g1 on t.org_yuan_id=g1.id
+LEFT JOIN st_organization  g2 on t.org_xi_id=g2.id
+LEFT JOIN (select count(*) as dzcount,source_id from st_interaction where inter_type=1 and deleted=0 GROUP BY source_id) a on t.id=a.source_id
+LEFT JOIN (select count(*) as sccount,source_id from st_interaction where inter_type=2 and deleted=0 GROUP BY source_id) b on t.id=b.source_id
+LEFT JOIN (select count(*) as plcount,sourse_id from  st_comment where sourse_type=2 and com_type=1  and deleted=0 GROUP BY sourse_id) cm on t.id=cm.sourse_id
+LEFT JOIN (select count(*) as pfcount,source_id from  st_score where source_type=2 and deleted=0 GROUP BY source_id) sc on t.id=sc.source_id
+${ew.customSqlSegment}
+    </select>
+    <select id="HuiZongPage" resultType="com.hbsd._3dsy.st.entity.Experiment">
+        select count(*) as sycount,t.org_id,t.org_xi_id,t.org_yuan_id,t.class_id,t.curr_id,t.ec_id,ec.ec_name as ecName,c.class_name as className,
+cu.curr_name as currName,g.org_name as orgName,g1.org_name as orgYuanName,g2.org_name as orgXiName from st_experiment t
+LEFT JOIN st_experCategory ec on t.ec_id=ec.id
+LEFT JOIN sys_user u on t.chartperson=u.id
+LEFT JOIN st_class c on t.class_id=c.id
+LEFT JOIN st_curriculum cu on t.curr_id=cu.id
+LEFT JOIN st_organization  g on t.org_id=g.id
+LEFT JOIN st_organization  g1 on t.org_yuan_id=g1.id
+LEFT JOIN st_organization  g2 on t.org_xi_id=g2.id
+${ew.customSqlSegment}
+GROUP BY  t.org_id,t.org_xi_id,t.org_yuan_id,t.class_id,t.curr_id,t.ec_id,ec.ec_name ,c.class_name,
+cu.curr_name ,g.org_name ,g1.org_name,g2.org_name
+    </select>
+    <select id="HuiZongs" resultType="com.hbsd._3dsy.st.entity.Experiment">
+        select count(*) as sycount,ec.ec_name as ecName from st_experiment t
+        LEFT JOIN st_experCategory ec on t.ec_id=ec.id
+        ${ew.customSqlSegment}
+        GROUP BY  ec.ec_name
+    </select>
+    <select id="yHuiZongs" resultType="com.hbsd._3dsy.st.entity.Experiment">
+        select count(*) as sycount,g1.org_name as orgName from st_experiment t
+LEFT JOIN st_experCategory ec on t.ec_id=ec.id
+LEFT JOIN st_organization  g1 on t.org_id=g1.id
+   ${ew.customSqlSegment}
+GROUP BY  g1.org_name
+    </select>
+</mapper>

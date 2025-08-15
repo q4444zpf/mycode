@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.sys.mapper.DepartmentMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select t.*
+        from sys_department t
+        ${ew.customSqlSegment}
+    </select>
+    <!--    根据部门名称，精确查找部门信息-->
+    <select id="GetByName" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select * from sys_department where deleted=0 and title like #{title} LIMIT 1
+    </select>
+
+    <select id="GetList" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select * from sys_department where deleted=0
+        <if test='department_code != null and department_code != ""'>
+            and department_code like concat( #{department_code}, '%')
+        </if>
+        order by sort_order
+    </select>
+
+    <!--  先查询当前code的下属code -->
+    <select id="GetChildCodes" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select id,title,department_code as departmentCode from sys_department where deleted=0 and parent_id=(select top
+        1 id from sys_department where department_code = #{departmentCode})
+
+    </select>
+
+    <select id="GetDepartmentFullTitle" resultType="java.lang.String">
+        SELECT isnull(w.title, '') + isnull(u.title, '') + isnull(t.title, '') + isnull(d.title, '')
+        FROM sys_department d
+        LEFT JOIN sys_department t ON d.parent_id = t.ID
+        LEFT JOIN sys_department u ON t.parent_id = u.ID
+        LEFT JOIN sys_department w ON u.parent_id = w.ID where d.department_code=#{departmentCode}
+    </select>
+
+    <!--根据当前用户的code查询单位名称-->
+    <select id="GetTitle" resultType="java.lang.String">
+        select title FROM sys_department where department_code = #{code}
+    </select>
+
+    <select id="GetDepartmentByCode" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select * from sys_department where deleted=0 and
+        department_code like concat( #{code}, '%') order by sort_order asc
+    </select>
+
+    <select id="GetByCode" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select * FROM sys_department where deleted=0 and department_code = #{code} LIMIT 1
+    </select>
+    <select id="GetByCodeVo" resultType="com.hbsd._3dsy.sys.vo.DepartmentTreeVo">
+        select * FROM sys_department where deleted=0
+        <if test="departmentCode!=null and departmentCode!=''">
+            and department_code = #{departmentCode}
+        </if>
+        <if test="parentId!=null and parentId!=''">
+            and parent_id = #{parentId}
+        </if>
+    </select>
+
+    <!--    根据用户权限，查询部门列表-->
+    <select id="GetByUser" resultType="com.hbsd._3dsy.sys.entity.Department">
+        select sd.ID,sd.title,sd.department_type as departmentType,sd.department_code as
+        departmentCode,sd.department_level as departmentLevel,
+        sd.parent_id as parentId,sd.is_parent as isParent,sd.sort_order as sortOrder,sd.status from sys_department sd
+        inner join sys_role_department srd on sd.ID=srd.department_id
+        where srd.deleted=0 and sd.deleted=0 and srd.role_id in (select top 1 role_id from sys_user_role where
+        user_id=#{userid})
+        group by
+        sd.ID,sd.title,sd.department_type,sd.department_code,sd.department_level,sd.parent_id,sd.is_parent,sd.sort_order,sd.status
+    </select>
+    <select id="getDiJiShi" resultType="com.hbsd._3dsy.sys.vo.DepartmentTreeVo">
+        SELECT * from sys_area WHERE level_type = 2 and deleted = 0
+    </select>
+    <select id="getxianshi" resultType="com.hbsd._3dsy.sys.vo.DepartmentTreeVo">
+        SELECT *  from sys_area WHERE parent_id = #{id} and deleted=0
+    </select>
+    <select id="getAllArea" resultType="com.hbsd._3dsy.sys.vo.DepartmentTreeVo">
+        SELECT * from sys_area WHERE deleted=0
+    </select>
+
+</mapper>

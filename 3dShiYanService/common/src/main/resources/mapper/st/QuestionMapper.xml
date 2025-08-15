@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.QuestionMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Question">
+        select t.*, s.subject_content as subjectName, c.tp_name as tpname
+        from st_question t
+                 LEFT JOIN st_subject s on t.sub_id = s.id
+                 LEFT JOIN st_test_page c on t.test_id = c.id
+            ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="findOption" resultType="com.hbsd._3dsy.st.entity.Question">
+        SELECT q.*,
+               s.subject_content as subName
+        FROM `st_question` q
+                 inner join st_subject s
+                            on s.id = q.sub_id
+            ${ew.customSqlSegment}
+    </select>
+
+
+    <select id="removeByTestId">
+        update st_question
+        set deleted = 1
+        where test_id = #{id}
+    </select>
+</mapper>

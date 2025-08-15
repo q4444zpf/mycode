@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.sys.mapper.UserMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.sys.entity.User">
+        select su.*,sr.`name` as roleName,sr.id as roleId,o.org_name as orgName,
+               o1.org_name as orgXiName,o2.org_name as orgYuanName,
+               c.class_name as className,t.termname,cu.curr_name as currName
+        from sys_user su
+                 left join sys_user_role sur on su.id=sur.user_id
+                 Left JOIN sys_role  sr on sur.role_id=sr.id
+                 Left JOIN st_organization o   on su.org_id=o.id
+                 Left JOIN st_organization o1   on su.org_xi_id=o1.id
+                 Left JOIN st_organization o2   on su.org_yuan_id=o2.id
+                 Left JOIN st_class c   on su.class_id=c.id
+                 Left JOIN st_term t  on su.term_id=t.id
+                 Left JOIN st_curriculum cu  on su.curr_id=cu.id
+            ${ew.customSqlSegment}
+    </select>
+    <select id="ByCodefindUserList" resultType="com.hbsd._3dsy.sys.vo.UserDepartmentVo">
+        select s.id as id,s.name,d.title as department,d.department_code as departmentCode from sys_user s
+        inner join sys_department d on s.department_id=d.ID
+        ${ew.customSqlSegment}
+    </select>
+
+    <!--    模糊查询-->
+    <select id="searchByDepartmentCodeAndKey" resultType="com.hbsd._3dsy.sys.vo.SearchUserVo">
+        select su.id as user_id,su.name as name,sd.department_code as department_code,ISNULL(pd.title,'')+ sd.title as
+        department_title,sd.ID as department_id from sys_user su join sys_department sd on su.department_id=sd.ID left
+        join sys_department pd on sd.parent_id=pd.ID where sd.deleted=0 and su.deleted=0 and sd.department_code like
+        #{departmentCode}+'%'
+        <if test="searchKey!=null and searchKey!=''">
+            and (ISNULL(pd.title,'')+ sd.title like '%'+#{searchKey}+'%' or su.name like '%'+#{searchKey}+'%')
+        </if>
+        order by sd.title,su.name
+    </select>
+    <select id="findUserByRole" resultType="java.lang.String">
+        select
+        sur.user_id
+        from
+        sys_user_role sur
+        LEFT JOIN sys_role sr on sr.id=sur.role_id
+        where
+        sr.name=#{name1}
+        <if test="name2!=null and name2!=''">
+            or
+            sr.name=#{name2}
+        </if>
+    </select>
+
+    <!--根据职务和部门，获取用户-->
+    <select id="findDepartmentDuty" resultType="com.hbsd._3dsy.sys.entity.User">
+        select u.* from sys_user u inner join t_dict_data d on u.duty_id=d.id inner join sys_department dep on
+        u.department_id=dep.ID
+        where u.deleted=0 and d.title=#{title} and department_code like #{departmentCode}+'%'
+    </select>
+
+    <!--根据角色获取用户-->
+    <select id="findByRole" resultType="com.hbsd._3dsy.sys.entity.User">
+        select u.* from sys_user u inner join sys_user_role sur on u.id=sur.user_id inner join sys_role r on
+        sur.role_id=r.id
+        inner join sys_department d on u.department_id=d.id
+        where u.deleted=0 and r.name=#{roleName} and d.department_code like #{departmentCode}+'%'
+    </select>
+
+    <!--获取部门负责人-->
+    <select id="findByFuZeRen" resultType="com.hbsd._3dsy.sys.entity.User">
+        select u.* from sys_department d inner join sys_user u on d.main_header=u.id
+        where u.deleted=0 and d.deleted=0 and d.department_code= #{departmentCode}
+    </select>
+
+    <select id="findByUsernameLikeAndStatus" resultType="com.hbsd._3dsy.sys.entity.User">
+        select * from sys_user where user_name like #{username} and status =#{status}
+    </select>
+    <select id="findByUsername" resultType="com.hbsd._3dsy.sys.entity.User">
+        select * from sys_user where user_name=#{username}
+    </select>
+    <select id="findByUsernameLike" resultType="com.hbsd._3dsy.sys.entity.User">
+        select * from sys_user where user_name=#{username}
+    </select>
+    <select id="findByDepartmentId" resultType="com.hbsd._3dsy.sys.entity.User">
+        select * from sys_user where department_id=#{DepartmentId}
+    </select>
+    <select id="findByToken" resultType="com.hbsd._3dsy.sys.entity.User">
+        select * from sys_user where token=#{token}
+    </select>
+    <select id="findHuiZongPage" resultType="com.hbsd._3dsy.sys.entity.User">
+        select t.org_id ,t.org_xi_id,t.org_yuan_id,t.term_id,t.class_id,
+g.org_name as orgName,g1.org_name as orgXiName,g2.org_name as orgYuanName,
+te.termname,c.class_name as className,count(*) as szcount
+ from (select * from sys_user where org_id is not NULL and org_xi_id is not NULL
+and org_yuan_id is not NULL and term_id is not NULL and class_id is not NULL) t
+LEFT JOIN st_organization g on t.org_id=g.id
+LEFT JOIN st_organization g1 on t.org_xi_id=g1.id
+LEFT JOIN st_organization g2 on t.org_yuan_id=g2.id
+LEFT JOIN st_term te on t.term_id=te.id
+LEFT JOIN st_class c on t.class_id=c.id
+ ${ew.customSqlSegment}
+GROUP BY t.org_id,t.org_xi_id,t.org_yuan_id,t.term_id,t.class_id,
+g.org_name ,g1.org_name ,g2.org_name ,
+te.termname,c.class_name
+    </select>
+    <select id="HuiZongs" resultType="com.hbsd._3dsy.sys.entity.User">
+select g2.org_name as orgName,count(*) as szcount
+ from (select * from sys_user where org_id is not NULL and org_xi_id is not NULL
+and org_yuan_id is not NULL and term_id is not NULL and class_id is not NULL) t
+LEFT JOIN st_organization g2 on t.org_id=g2.id
+${ew.customSqlSegment}
+GROUP BY g2.org_name
+    </select>
+
+
+</mapper>

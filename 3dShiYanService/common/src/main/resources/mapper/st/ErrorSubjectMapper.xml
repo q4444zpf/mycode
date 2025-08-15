@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ErrorSubjectMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.ErrorSubject">
+        SELECT e.*,
+               s.subject_content,
+               s.id        AS subId,
+               s.sub_type,
+               t.id        AS testId,
+               t.tp_name   AS testName,
+               st.realname,
+               o.org_name  AS orgName,
+               o1.org_name AS orgYuanName,
+               o2.org_name AS orgXiName
+        FROM st_error_subject e
+                 INNER JOIN st_question q ON e.question_id = q.id
+                 INNER JOIN st_subject s ON q.sub_id = s.id
+                 INNER JOIN st_test_page t ON q.test_id = t.id
+                 INNER JOIN st_student st ON e.create_user = st.id
+                 LEFT JOIN st_organization o ON st.pro_id = o.id
+                 LEFT JOIN st_organization o1 ON st.org_yuan_id = o1.id
+                 LEFT JOIN st_organization o2 ON st.org_xi_id = o2.id
+            ${ew.customSqlSegment}
+    </select>
+
+    <select id="findById" resultType="com.hbsd._3dsy.st.entity.ErrorSubject">
+        SELECT e.id,
+               e.create_time,
+               e.option_answer,
+               s.subject_content,
+               s.id      AS subId,
+               s.sub_type,
+               t.id      AS testId,
+               t.tp_name AS testName
+        FROM st_error_subject e
+                 INNER JOIN st_question q ON e.question_id = q.id
+                 INNER JOIN st_subject s ON q.sub_id = s.id
+                 INNER JOIN st_test_page t ON q.test_id = t.id
+            ${ew.customSqlSegment}
+    </select>
+</mapper>

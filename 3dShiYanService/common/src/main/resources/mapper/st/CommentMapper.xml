@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.CommentMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Comment">
+select t.*,s.realname,s.sno,ex.exper_name as sourceName
+from (select * from st_comment where com_type=1) t
+LEFT JOIN st_experiment  ex on t.sourse_id=ex.id
+LEFT JOIN st_student s on t.create_user=s.id
+${ew.customSqlSegment}
+ </select>
+    <select id="getList" resultType="com.hbsd._3dsy.st.entity.Comment">
+select t.*,s.name as realname,ex.exper_name as sourceName
+from (select * from st_comment where com_type=2) t
+LEFT JOIN st_experiment  ex on t.sourse_id=ex.id
+LEFT JOIN sys_user s on t.create_user=s.id
+${ew.customSqlSegment}
+    </select>
+
+</mapper>

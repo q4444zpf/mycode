@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.StudyTermMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.StudyTerm">
+     SELECT
+	t.*,
+	s.org_name AS orgName,
+	h.org_name AS orgYuanName,
+	x.org_name AS orgXiName,
+	a.termname,
+	c.class_name AS className,
+	cu.curr_name AS currName,
+stu.realname,
+stu.sno
+FROM
+	st_study_term t
+LEFT JOIN st_organization AS s ON t.org_id = s.id
+LEFT JOIN st_organization AS h ON t.org_yuan_id = h.id
+LEFT JOIN st_organization AS x ON t.org_xi_id = x.id
+LEFT JOIN st_term AS a ON t.term_id = a.id
+LEFT JOIN st_class AS c ON t.class_id = c.id
+LEFT JOIN st_curriculum AS cu ON t.curr_id = cu.id
+LEFT JOIN st_student AS stu ON t.stu_id = stu.id
+        ${ew.customSqlSegment}
+    </select>
+</mapper>

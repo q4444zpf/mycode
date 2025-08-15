@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.AnswerMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Answer">
+ SELECT t.*,s.realname, s.sno AS sno, a.termname,
+c.class_name AS className, ck.ko_name as koName,
+tm.tm_name as tmName,ch.chapter_name AS chapterName,
+ch1.chapter_name AS chapterPName,IFNULL(cw.cwcount,0) as cwcount,
+IFNULL(zq.zqcount,0) as zqcount,o.id as orgId,o1.id as orgYuanId,o2.id as orgXiId,cu.curr_name as currName,tm.curr_id as currId,
+o.org_name as orgName,o1.org_name as orgYuanName,o2.org_Name as orgXiName,ch.id as cid,ch1.id as chapterPid
+FROM st_answer t
+LEFT JOIN st_student AS s ON t.stu_id = s.id
+LEFT JOIN st_term AS a ON t.term_id = a.id
+LEFT JOIN st_class AS c ON t.class_id = c.id
+LEFT JOIN st_know_point AS ck ON t.kp_id = ck.id
+LEFT JOIN st_teach_material AS tm ON ck.tm_id = tm.id
+LEFT JOIN st_curriculum AS cu ON tm.curr_id = cu.id
+LEFT JOIN st_chapter AS ch ON ck.c_id  = ch.id
+LEFT JOIN st_chapter AS ch1 ON ch.chapter_pid  = ch1.id
+LEFT JOIN st_organization AS o ON tm.org_id  = o.id
+LEFT JOIN st_organization AS o1 ON tm.org_yuan_id  = o1.id
+LEFT JOIN st_organization AS o2 ON tm.org_xi_id  = o2.id
+Left Join (select count(*) as zqcount,an_id from st_answer_child where deleted=0 and is_yes=1 GROUP BY an_id) zq on t.id=zq.an_id
+Left Join (select count(*) as cwcount,an_id from st_answer_child where deleted=0 and is_yes=0 GROUP BY an_id) cw on t.id=cw.an_id
+   ${ew.customSqlSegment}
+    </select>
+</mapper>

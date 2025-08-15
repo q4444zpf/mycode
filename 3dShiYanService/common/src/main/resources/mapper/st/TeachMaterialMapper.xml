@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.TeachMaterialMapper">
+
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.TeachMaterial">
+        select t.*,c.class_name as className,te.termname,
+cu.curr_name as currName,o.org_name as orgName,
+o1.org_name as orgXiname,o2.org_name as orgYuanName
+from st_teach_material t
+LEFT JOIN st_class c on t.class_id=c.id
+LEFT JOIN st_term te on t.term_id=te.id
+LEFT JOIN st_curriculum cu on t.curr_id=cu.id
+LEFT JOIN st_organization o on t.org_id=o.id
+LEFT JOIN st_organization o1 on t.org_xi_id=o1.id
+LEFT JOIN st_organization o2 on t.org_yuan_id=o2.id
+        ${ew.customSqlSegment}
+    </select>
+    <select id="HuiZongPage" resultType="com.hbsd._3dsy.st.entity.TeachMaterial">
+         select count(*) as jccount,t.org_id,t.org_xi_id,t.org_yuan_id,t.class_id,t.term_id,t.curr_id,c.class_name as className,te.termname,
+cu.curr_name as currName,o.org_name as orgName,
+o1.org_name as orgXiname,o2.org_name as orgYuanName
+from st_teach_material t
+LEFT JOIN st_class c on t.class_id=c.id
+LEFT JOIN st_term te on t.term_id=te.id
+LEFT JOIN st_curriculum cu on t.curr_id=cu.id
+LEFT JOIN st_organization o on t.org_id=o.id
+LEFT JOIN st_organization o1 on t.org_xi_id=o1.id
+LEFT JOIN st_organization o2 on t.org_yuan_id=o2.id
+${ew.customSqlSegment}
+group by t.org_id,t.org_xi_id,t.org_yuan_id,t.class_id,t.term_id,t.curr_id,c.class_name ,te.termname,
+cu.curr_name ,o.org_name ,
+o1.org_name ,o2.org_name
+    </select>
+  <select id="HuiZongs" resultType="com.hbsd._3dsy.st.entity.TeachMaterial">
+        select count(*) as jccount,o2.org_name as orgName
+from st_teach_material t
+LEFT JOIN st_organization o2 on t.org_id=o2.id
+${ew.customSqlSegment}
+group by o2.org_name
+    </select>
+</mapper>

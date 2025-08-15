@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.ExperexercChildAnswMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.ExperexercChildAnsw">
+        SELECT
+            t.*,
+            s.realname,
+            e.title AS exName,
+            o.org_name AS orgName,
+            o1.org_name AS orgYuanName,
+            o2.org_name AS orgXiName
+
+        FROM
+            st_experexerc_child_answ t
+                INNER JOIN st_experexerc e ON t.ex_id= e.id
+                INNER JOIN st_student s ON t.create_user = s.id
+                LEFT JOIN st_organization o ON s.pro_id = o.id
+                LEFT JOIN st_organization o1 ON s.org_yuan_id = o1.id
+                LEFT JOIN st_organization o2 ON s.org_xi_id = o2.id
+                 ${ew.customSqlSegment}
+    </select>
+
+</mapper>

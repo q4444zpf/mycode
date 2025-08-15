@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.sys.mapper.PermissionMapper">
+    <select id="findAll1" resultType="com.hbsd._3dsy.sys.entity.Permission">
+        select *
+        from sys_permission sp
+        where sp.deleted = 0
+          and sp.status = 0
+        order by sp.level, sp.sort_order
+    </select>
+    <select id="findByUserId" resultType="com.hbsd._3dsy.sys.entity.Permission">
+        SELECT DISTINCT p.id, p.name, p.show_always, p.title, p.path, p.icon, p.type, p.component, p.level,
+        p.button_type, p.parent_id, p.sort_order, p.remark, p.status, p.url,p.redirect,p.hidden
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role_permission rp ON ur.role_id = rp.role_id
+        LEFT JOIN sys_permission p ON p.id = rp.permission_id
+        WHERE u.id = #{userId} AND p.status = 0
+        ORDER BY p.sort_order ASC
+    </select>
+
+    <select id="findButtonByUserId" resultType="com.hbsd._3dsy.sys.entity.Permission">
+        select sp.* from sys_permission sp where sp.deleted=0 and sp.status=0
+        and sp.id in(
+        select distinct permission_id from sys_role_permission where role_id in(select role_id from sys_user_role where
+        user_id=#{userId})
+        )
+        and sp.parent_id=(select id from sys_permission where deleted=0 and path like concat('%',#{path}) LIMIT 1)
+    </select>
+
+    <select id="findByParth" resultType="com.hbsd._3dsy.sys.entity.Permission">
+        select sp.* from sys_permission sp where sp.deleted=0 and sp.path = #{path}
+    </select>
+
+    <!--根据角色id，删除角色所有权限-->
+    <select id="deletePermissionByroleId" resultType="java.lang.Integer">
+        delete from sys_role_permission where role_id= #{roleId}
+    </select>
+
+    <insert id="insertRolePermission" parameterType="java.util.List">
+        INSERT INTO
+        sys_role_permission(id,create_user,create_time,deleted,permission_id,role_id,remark)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.id},#{item.createUser},#{item.createTime},#{item.deleted},#{item.permissionId},#{item.roleId},#{item.remark})
+        </foreach>
+    </insert>
+</mapper>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hbsd._3dsy.st.mapper.GroupexamMapper">
+    <select id="findPage" resultType="com.hbsd._3dsy.st.entity.Groupexam">
+        SELECT
+            o1.org_name as orgYuanName,
+            o2.org_name as orgXiName,
+            o3.org_name as orgName,
+            tp.tp_name as testPageName,
+            sg.id,
+            sg.stu_year,
+            sg.test_type,
+            sg.full_mark,
+            sg.teststart,
+            sg.testend,
+            sg.state
+        FROM
+            st_groupexam sg
+                INNER JOIN st_organization o1 ON sg.org_yuan_id = o1.id
+                INNER JOIN st_organization o2 ON sg.org_xi_id = o2.id
+                INNER JOIN st_organization o3 ON sg.org_id = o3.id
+                INNER JOIN st_test_page tp ON tp.id = sg.test_id
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

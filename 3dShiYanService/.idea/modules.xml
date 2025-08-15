@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/3DShiYan.iml" filepath="$PROJECT_DIR$/3DShiYan.iml" />
+      <module fileurl="file://$PROJECT_DIR$/ManagementServer/ManagementServer.iml" filepath="$PROJECT_DIR$/ManagementServer/ManagementServer.iml" />
+      <module fileurl="file://$PROJECT_DIR$/StudentServer/StudentServer.iml" filepath="$PROJECT_DIR$/StudentServer/StudentServer.iml" />
+      <module fileurl="file://$PROJECT_DIR$/codeGenerator/codeGenerator.iml" filepath="$PROJECT_DIR$/codeGenerator/codeGenerator.iml" />
+      <module fileurl="file://$PROJECT_DIR$/common/common.iml" filepath="$PROJECT_DIR$/common/common.iml" />
+    </modules>
+  </component>
+</project>
